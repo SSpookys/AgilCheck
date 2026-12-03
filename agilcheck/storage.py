@@ -84,6 +84,13 @@ class RepositorioSQLite:
         with sqlite3.connect(self.db_path) as conn:
             conn.execute("DELETE FROM historias")
             conn.execute("DELETE FROM regras")
+            # Reseta o contador de ID (AUTOINCREMENT) do SQLite
+            try:
+                conn.execute("DELETE FROM sqlite_sequence WHERE name='historias'")
+                conn.execute("DELETE FROM sqlite_sequence WHERE name='regras'")
+            except sqlite3.OperationalError:
+                # Ignora o erro se a tabela sqlite_sequence ainda não existir (banco totalmente novo)
+                pass
 
     def adicionar_regra(self, regra: RegraDoRDoD) -> RegraDoRDoD:
         with sqlite3.connect(self.db_path) as conn:
